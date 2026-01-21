@@ -1,0 +1,15 @@
+{
+  "attestation": {
+    "attestation_id": "att_abc123",
+    "user_id": "u_456",
+    "claim_type": "workout_completed",
+    "claim_payload": {
+      "source": "strava",
+      "activity_id": "act_789"
+    },
+    "issued_at": "2026-01-20T07:45:00Z",
+    "expires_at": "2026-04-20T07:45:00Z",
+    "signature": "eyJhbGciOiJSUzI1NiIsInR5cCI6IkpXVCJ9..."
+  },
+  "idempotency_key": "mint_20260120_att_abc123"
+}

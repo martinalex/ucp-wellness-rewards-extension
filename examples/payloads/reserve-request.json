@@ -1,0 +1,8 @@
+{
+  "entitlement_id": "ent_def456",
+  "amount": 500,
+  "merchant_id": "merchant_grocery_co",
+  "agent_id": "agent_checkout_001",
+  "ttl_seconds": 900,
+  "idempotency_key": "reserve_order123_ent_def456"
+}

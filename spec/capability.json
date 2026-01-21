@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WREP Capability Declaration",
+  "description": "Wellness Rewards Extension Proposal capability for UCP",
+
+  "capability": {
+    "namespace": "com.wellnessai.rewards",
+    "version": "0.1.0",
+    "display_name": "Wellness Rewards",
+    "description": "Verified wellness rewards for agent-led commerce"
+  },
+
+  "endpoints": {
+    "base_path": "/v1",
+    "entitlements": {
+      "path": "/entitlements",
+      "methods": ["GET"],
+      "description": "Query user's available entitlements"
+    },
+    "mint": {
+      "path": "/entitlements/mint",
+      "methods": ["POST"],
+      "description": "Mint entitlement from verified attestation"
+    },
+    "reserve": {
+      "path": "/entitlements/reserve",
+      "methods": ["POST"],
+      "description": "Reserve entitlement for checkout"
+    },
+    "settle": {
+      "path": "/entitlements/settle",
+      "methods": ["POST"],
+      "description": "Settle reservation after successful purchase"
+    },
+    "cancel": {
+      "path": "/entitlements/cancel",
+      "methods": ["POST"],
+      "description": "Cancel an active reservation"
+    }
+  },
+
+  "supported_entitlement_types": [
+    {
+      "type": "points",
+      "description": "Fungible reward points",
+      "unit": "integer"
+    },
+    {
+      "type": "discount_percent",
+      "description": "Percentage discount on order",
+      "unit": "decimal (0-100)"
+    },
+    {
+      "type": "discount_fixed",
+      "description": "Fixed amount discount",
+      "unit": "decimal with currency"
+    }
+  ],
+
+  "attestation_sources": [
+    {
+      "provider": "velointel",
+      "claim_types": ["workout_completed", "intensity_threshold_met", "streak_achieved"],
+      "verification": "jwt_signature"
+    }
+  ],
+
+  "authentication": {
+    "methods": ["oauth2", "api_key"],
+    "oauth2_scopes": ["rewards:read", "rewards:reserve", "rewards:settle"]
+  },
+
+  "rate_limits": {
+    "default": "1000 requests/minute",
+    "reserve": "100 requests/minute per user"
+  }
+}

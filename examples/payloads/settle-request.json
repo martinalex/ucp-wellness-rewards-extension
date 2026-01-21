@@ -1,0 +1,6 @@
+{
+  "reservation_id": "res_xyz789",
+  "order_id": "order_123",
+  "amount_applied": 500,
+  "idempotency_key": "settle_order123_res_xyz789"
+}

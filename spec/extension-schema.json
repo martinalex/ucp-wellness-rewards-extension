@@ -1,0 +1,295 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://wellnessai.com/schemas/wrep/v0.1.0/extension-schema.json",
+  "title": "WREP Extension Schema",
+  "description": "JSON Schema for Wellness Rewards Extension Proposal data models",
+
+  "definitions": {
+
+    "Attestation": {
+      "type": "object",
+      "description": "Signed proof that a wellness action occurred",
+      "required": ["attestation_id", "user_id", "claim_type", "issued_at", "signature"],
+      "properties": {
+        "attestation_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier for this attestation"
+        },
+        "user_id": {
+          "type": "string",
+          "description": "User who performed the action"
+        },
+        "claim_type": {
+          "type": "string",
+          "enum": ["workout_completed", "intensity_threshold_met", "streak_achieved"],
+          "description": "Type of wellness action being attested"
+        },
+        "claim_payload": {
+          "type": "object",
+          "description": "Additional claim-specific data (no raw health metrics)",
+          "properties": {
+            "source": {
+              "type": "string",
+              "description": "Data source (e.g., 'strava', 'oura')"
+            },
+            "activity_id": {
+              "type": "string",
+              "description": "Reference to source activity"
+            },
+            "threshold_met": {
+              "type": "string",
+              "description": "Description of threshold (e.g., '20min in Z3+')"
+            },
+            "streak_length": {
+              "type": "integer",
+              "description": "Number of consecutive days (for streak claims)"
+            }
+          }
+        },
+        "issued_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the attestation was issued"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the attestation expires (optional)"
+        },
+        "signature": {
+          "type": "string",
+          "description": "JWT signature from the issuing provider"
+        }
+      }
+    },
+
+    "Entitlement": {
+      "type": "object",
+      "description": "Reward value that can be redeemed",
+      "required": ["entitlement_id", "user_id", "type", "value", "status", "created_at"],
+      "properties": {
+        "entitlement_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier for this entitlement"
+        },
+        "user_id": {
+          "type": "string",
+          "description": "User who owns this entitlement"
+        },
+        "type": {
+          "type": "string",
+          "enum": ["points", "discount_percent", "discount_fixed"],
+          "description": "Type of reward"
+        },
+        "value": {
+          "type": "number",
+          "description": "Numeric value of the entitlement"
+        },
+        "currency": {
+          "type": "string",
+          "description": "Currency code for discount_fixed type (e.g., 'USD')"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["available", "reserved", "settled", "expired", "cancelled"],
+          "description": "Current status of the entitlement"
+        },
+        "source_attestation_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Attestation that generated this entitlement"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the entitlement expires if not used"
+        },
+        "merchant_restrictions": {
+          "type": "array",
+          "items": { "type": "string" },
+          "description": "List of merchant IDs where this can be redeemed (empty = any)"
+        }
+      }
+    },
+
+    "Reservation": {
+      "type": "object",
+      "description": "Temporary hold on entitlement during checkout",
+      "required": ["reservation_id", "entitlement_id", "amount", "status", "created_at", "expires_at"],
+      "properties": {
+        "reservation_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Unique identifier for this reservation"
+        },
+        "entitlement_id": {
+          "type": "string",
+          "format": "uuid",
+          "description": "Entitlement being reserved"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount being reserved (can be partial)"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["active", "settled", "cancelled", "expired"],
+          "description": "Current status of the reservation"
+        },
+        "merchant_id": {
+          "type": "string",
+          "description": "Merchant where redemption will occur"
+        },
+        "agent_id": {
+          "type": "string",
+          "description": "Agent that created the reservation"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "description": "Client-provided key for safe retries"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "expires_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When reservation auto-cancels if not settled"
+        }
+      }
+    },
+
+    "Settlement": {
+      "type": "object",
+      "description": "Completed redemption record",
+      "required": ["settlement_id", "reservation_id", "order_id", "settled_at"],
+      "properties": {
+        "settlement_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "reservation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "order_id": {
+          "type": "string",
+          "description": "Merchant order ID"
+        },
+        "amount_applied": {
+          "type": "number",
+          "description": "Actual amount applied to order"
+        },
+        "settled_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+
+    "MintRequest": {
+      "type": "object",
+      "description": "Request to mint entitlement from attestation",
+      "required": ["attestation"],
+      "properties": {
+        "attestation": {
+          "$ref": "#/definitions/Attestation"
+        },
+        "rule_id": {
+          "type": "string",
+          "description": "Specific issuance rule to apply (optional)"
+        },
+        "idempotency_key": {
+          "type": "string"
+        }
+      }
+    },
+
+    "ReserveRequest": {
+      "type": "object",
+      "description": "Request to reserve entitlement for checkout",
+      "required": ["entitlement_id", "amount", "merchant_id"],
+      "properties": {
+        "entitlement_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "amount": {
+          "type": "number",
+          "description": "Amount to reserve"
+        },
+        "merchant_id": {
+          "type": "string"
+        },
+        "agent_id": {
+          "type": "string"
+        },
+        "ttl_seconds": {
+          "type": "integer",
+          "default": 900,
+          "description": "Reservation TTL (default 15 minutes)"
+        },
+        "idempotency_key": {
+          "type": "string"
+        }
+      }
+    },
+
+    "SettleRequest": {
+      "type": "object",
+      "description": "Request to settle a reservation",
+      "required": ["reservation_id", "order_id"],
+      "properties": {
+        "reservation_id": {
+          "type": "string",
+          "format": "uuid"
+        },
+        "order_id": {
+          "type": "string"
+        },
+        "amount_applied": {
+          "type": "number",
+          "description": "Actual amount to apply (must be <= reserved)"
+        },
+        "idempotency_key": {
+          "type": "string"
+        }
+      }
+    },
+
+    "ErrorResponse": {
+      "type": "object",
+      "required": ["error_code", "message"],
+      "properties": {
+        "error_code": {
+          "type": "string",
+          "enum": [
+            "invalid_attestation",
+            "attestation_expired",
+            "insufficient_balance",
+            "entitlement_not_found",
+            "reservation_not_found",
+            "reservation_expired",
+            "already_settled",
+            "merchant_not_allowed",
+            "rate_limit_exceeded",
+            "internal_error"
+          ]
+        },
+        "message": {
+          "type": "string"
+        },
+        "details": {
+          "type": "object"
+        }
+      }
+    }
+  }
+}
