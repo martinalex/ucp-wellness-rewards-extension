@@ -203,6 +203,45 @@ ucp-wellness-rewards-extension/
 
 ---
 
+## Full WellnessAI Architecture
+
+WREP is the **protocol layer** of a larger system. The full architecture includes:
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│  LAYER 4: Protocol / Distribution (this repo)              │
+│  └── WREP API, Reserve/Settle, Agent Interoperability      │
+├─────────────────────────────────────────────────────────────┤
+│  LAYER 3: Agent Orchestration                               │
+│  └── n8n workflows, MCP server, Multi-agent patterns       │
+├─────────────────────────────────────────────────────────────┤
+│  LAYER 2: ML / Experimentation                              │
+│  └── Propensity models, Contextual bandits, Uplift models  │
+├─────────────────────────────────────────────────────────────┤
+│  LAYER 1: Foundation                                        │
+│  └── VeloIntel attestations, Event schema, Data layer      │
+└─────────────────────────────────────────────────────────────┘
+```
+
+**How they connect:**
+```
+Attestation arrives (Layer 1)
+    ↓
+Propensity model: "Will this user redeem?" (Layer 2)
+    ↓
+Bandit: "Which reward maximizes engagement?" (Layer 2)
+    ↓
+Mint entitlement via WREP API (Layer 4)
+    ↓
+n8n triggers notification workflow (Layer 3)
+    ↓
+Agent discovers + applies reward at checkout (Layer 4)
+    ↓
+Uplift measurement: "Did this change behavior?" (Layer 2)
+```
+
+---
+
 ## Design Principles
 
 ### 1. Attestation-Only Verification
